@@ -1,7 +1,7 @@
 # Personal Studio
 
 **Your Windows 11, your way.** Icons, cursors, wallpapers, Start button, colors and desktop widgets, all in one app. And you can always go back.
-
+[![Download Personal Studio](https://img.shields.io/badge/DOWNLOAD-PERSONAL%20STUDIO-FF69B4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PinkTaraStudio/Personal-Studio/releases/latest)
 🇪🇸 [Leer en español](README.es.md)
 
 ![Personal Studio](docs/screenshots/home.png)
