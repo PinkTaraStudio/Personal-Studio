@@ -2,8 +2,6 @@
 
 **Your Windows 11, your way.** Icons, cursors, wallpapers, Start button, colors and desktop widgets, all in one app. And you can always go back.
 
-[![Download Personal Studio](https://img.shields.io/badge/DOWNLOAD-PERSONAL%20STUDIO-FF69B4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PinkTaraStudio/Personal-Studio/releases/latest)
-
 🇪🇸 [Leer en español](README.es.md)
 
 ![Personal Studio](docs/screenshots/home.png)
@@ -100,10 +98,15 @@ The code comments are in Spanish.
 
 ## Credits
 
-Made by **PinkTara Studio**, with help from AI for the code and the designs.
+Made by **PinkTara Studio**. The code was written with Claude (Anthropic).
+
+The icons, cursors, Start buttons and most wallpapers are 3D scenes and drawings made for this app with Claude. The wallpapers *Robot kitten* and *Neon heart*, and the animated widgets (butterfly, kitten, moon, lava lamp, heart and flower), come from images generated with ChatGPT (OpenAI) and adapted for the app.
+
 Weather data by [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 Windows, StartAllBack and Windhawk belong to their owners. This project isn't affiliated with them.
 
 ## License
 
-See [LICENSE](LICENSE).
+The code and our own designs are under the [MIT license](LICENSE).
+
+Third-party software and services keep their own terms: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). In particular, the free Open-Meteo service is for non-commercial use. If you sell the app or use it commercially, you need your own Open-Meteo plan or must remove the weather and sunrise widgets.

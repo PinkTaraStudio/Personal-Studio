@@ -209,7 +209,7 @@
       </Setter>
     </Style>
 
-    <!-- Desplegable de cristal (el de Karaoke) -->
+    <!-- Desplegable de cristal -->
     <Style TargetType="ComboBoxItem">
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="FontSize" Value="13"/>

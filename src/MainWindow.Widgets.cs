@@ -16,14 +16,6 @@ namespace IconStudio
 
         void WidgetChange(Action<WidgetFile> edit) => Try(() => { WidgetStore.Change(edit); WidgetStore.Sync(); ShowPage("Widgets"); });
 
-        /// <summary>Tu Spotify Widget, si está donde lo dejamos.</summary>
-        static string MelodyIsland()
-        {
-            var root = Directory.GetParent(AppContext.BaseDirectory.TrimEnd('\\', '/'))?.Parent;
-            string dir = root == null ? null : Path.Combine(root.FullName, "Melody Island", "Programa");
-            return dir != null && Directory.Exists(dir) ? Directory.GetFiles(dir, "*.exe").FirstOrDefault() : null;
-        }
-
         /// <summary>El primer hueco libre del escritorio, sin pisar otros widgets ni la barra.</summary>
         static void PlaceFree(WidgetItem w, List<WidgetItem> others)
         {
@@ -72,7 +64,7 @@ namespace IconStudio
                 var face = new WidgetFace(k.New(), look, null) { IsHitTestVisible = false };
                 var stage = Rounded(wall == null ? null : Thumb(wall), 262, 186, 12);
                 stage.Child = new Viewbox { Child = face, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(8) };
-                var add = Btn(have == 0 ? "Añadir" : "Otro", () => WidgetChange(x => { var w = k.New(); if (k.Id == "spotify" && MelodyIsland() is string exe) w.Set["ruta"] = exe; PlaceFree(w, x.Items); x.Items.Add(w); x.On = true; }), have == 0);
+                var add = Btn(have == 0 ? "Añadir" : "Otro", () => WidgetChange(x => { var w = k.New(); PlaceFree(w, x.Items); x.Items.Add(w); x.On = true; }), have == 0);
                 add.Margin = new Thickness(0);
                 var row = new Grid { Margin = new Thickness(0, 10, 0, 0) };
                 row.Children.Add(With(new StackPanel { VerticalAlignment = VerticalAlignment.Center }, Text(k.Name, 14, null, true), Muted(have > 0 ? L.F("Tienes {0}", have) : k.Note, 11.5)));

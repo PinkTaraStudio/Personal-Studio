@@ -41,7 +41,7 @@ namespace IconStudio
         public static readonly WidgetLook[] Styles =
         {
             L("Glass", "#1A1024", "#120C1C", .42, 26, "#66FFFFFF", "#22FFFFFF", "#FDA4CF", "#C4A7FF", "Ninguno", 0),
-            L("HyperGlass", "#FFFFFF", "#C4A7FF", .13, 34, "#CCFFFFFF", "#55FFFFFF", "#FFC2DD", "#BFE4FF", "Estrellas", .15),
+            L("Aurora Glass", "#FFFFFF", "#C4A7FF", .13, 34, "#CCFFFFFF", "#55FFFFFF", "#FFC2DD", "#BFE4FF", "Estrellas", .15),
             L("Negro puro", "#000000", "#000000", 1, 0, "#3A3A3A", "#2A2A2A", "#FDA4CF", "#C4A7FF", "Ninguno", 0),
             L("Pastel", "#FFE9F4", "#E9E2FF", .92, 0, "#FFFFFF", "#FFD3E8", "#E0679F", "#8F78D8", "Flores", 0, "#4A3350"),
             L("Multicolor", "#0A0810", "#0A0810", .82, 12, "#FDA4CF", "#8FD3FF", "#FDA4CF", "#8FD3FF", "Corazones", .35),

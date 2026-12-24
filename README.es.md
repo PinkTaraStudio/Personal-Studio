@@ -96,10 +96,15 @@ En este repositorio están el código y los idiomas. Los diseños (`Packs`, `Cur
 
 ## Créditos
 
-Hecho por **PinkTara Studio**, con ayuda de IA para el código y los diseños.
+Hecho por **PinkTara Studio**. El código se ha escrito con Claude (Anthropic).
+
+Los iconos, los cursores, los botones de Inicio y casi todos los fondos son escenas en 3D y dibujos hechos para esta app con Claude. Los fondos *Gatito robot* y *Corazón neón*, y los widgets animados (mariposa, gatito, luna, lámpara de lava, corazón y flor), parten de imágenes generadas con ChatGPT (OpenAI) y adaptadas para la app.
+
 Datos del tiempo de [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 Windows, StartAllBack y Windhawk son de sus dueños. Este proyecto no tiene relación con ellos.
 
 ## Licencia
 
-Mira [LICENSE](LICENSE).
+El código y los diseños propios están bajo la [licencia MIT](LICENSE).
+
+Los programas y servicios de terceros tienen sus propias condiciones: mira [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). En concreto, el servicio gratuito de Open-Meteo es para uso no comercial. Si vendes la app o la usas de forma comercial, necesitas tu propio plan de Open-Meteo o quitar los widgets del tiempo y del amanecer.
