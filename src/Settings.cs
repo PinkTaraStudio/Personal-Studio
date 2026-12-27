@@ -22,6 +22,8 @@ namespace IconStudio
         public int WallFit { get; set; }
         public HashSet<string> Parts { get; set; } = new HashSet<string> { "Fondo", "Cursores", "Colores" };     // qué cambia un tema; iconos y widgets, cuando la persona quiera
         public bool LeaveBar { get; set; } = true;      // con StartAllBack: no tocar nada de la barra
+        public bool WinRar { get; set; } = true;        // que WinRAR cambie con el tema
+        public string NowWinRar { get; set; }
         public bool Splash { get; set; } = true;        // la pantalla de carga
         public HashSet<string> Dressed { get; set; } = new HashSet<string>();   // accesos de la app a los que ya se les puso el icono del pack
         public DateTime? IconsChanged { get; set; }     // para avisar de que falta reiniciar el Explorador

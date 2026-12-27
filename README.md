@@ -11,11 +11,11 @@
 
 ## What it does
 
-- **Full themes.** 34 ready-made looks plus several profiles that change icons, cursors, wallpaper, Start button, colors and widgets in one click. You see a live preview first: Windows doesn't change until you click *Apply*. You can also mix pieces from different themes and save your own.
-- **Icons.** 32 packs for folders, drives, Recycle Bin, file types and app shortcuts. Import your own from a ZIP, a folder, or loose ICO and PNG files. It includes a PNG to ICO converter.
-- **Cursors.** 32 packs, with animated ones, in five sizes.
-- **Wallpapers.** 62 designs, each one in eight sizes. The app picks the one that suits each of your screens.
-- **Start button.** 35 designs for [StartAllBack](https://www.startallback.com/), or load your own PNG.
+- **Full themes.** 44 ready-made looks plus several profiles that change icons, cursors, wallpaper, Start button, colors and widgets in one click. You see a live preview first: Windows doesn't change until you click *Apply*. You can also mix pieces from different themes and save your own.
+- **Icons.** 42 packs for folders, drives, Recycle Bin, file types and app shortcuts. Import your own from a ZIP, a folder, or loose ICO and PNG files. It includes a PNG to ICO converter.
+- **Cursors.** 42 packs, with animated ones, in five sizes.
+- **Wallpapers.** 77 designs, most of them in eight sizes. The app picks the one that suits each of your screens.
+- **Start button.** 45 designs for [StartAllBack](https://www.startallback.com/), or load your own PNG.
 - **Widgets.** Clocks, calendar, notes, tasks, reminders, weather, Pomodoro, water, habits, moon phase, world clock, battery, calculator, and decorative ones such as a sleepy kitten or a lava lamp. They sit on your desktop, behind your windows.
 - **Colors.** Palettes that change the accent color, light or dark mode and transparency.
 
@@ -89,7 +89,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). O
 dotnet publish src/PersonalStudio.csproj -c Release -r win-x64 --self-contained false -o Programa
 ```
 
-This repository holds the code and the languages. The designs (`Packs`, `Cursores`, `Fondos` and `Decorado`) take up a lot of space, so they come in the Releases ZIP: copy those four folders into `Programa`, and `Botones de inicio` next to `Programa`.
+This repository holds the code and the languages. The designs take up a lot of space, so they come in the Releases ZIP: copy every folder it has inside `Programa` into yours, and `Botones de inicio` next to `Programa`.
 
 The code comments are in Spanish.
 

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 using Path = System.IO.Path;
@@ -15,6 +16,14 @@ namespace IconStudio
         string _wLook, _wGroup = "Todos";
 
         void WidgetChange(Action<WidgetFile> edit) => Try(() => { WidgetStore.Change(edit); WidgetStore.Sync(); ShowPage("Widgets"); });
+
+        /// <summary>Tu Spotify Widget, si está donde lo dejamos.</summary>
+        static string MelodyIsland()
+        {
+            var root = Directory.GetParent(AppContext.BaseDirectory.TrimEnd('\\', '/'))?.Parent;
+            string dir = root == null ? null : Path.Combine(root.FullName, "Melody Island", "Programa");
+            return dir != null && Directory.Exists(dir) ? Directory.GetFiles(dir, "*.exe").FirstOrDefault() : null;
+        }
 
         /// <summary>El primer hueco libre del escritorio, sin pisar otros widgets ni la barra.</summary>
         static void PlaceFree(WidgetItem w, List<WidgetItem> others)
@@ -47,9 +56,20 @@ namespace IconStudio
 
             page.Children.Add(Section("widgets:Estilo", "Estilo", () =>
             {
-                var styles = new WrapPanel();
-                foreach (var s in WidgetLook.Styles) styles.Children.Add(Chip(s.Name, s.Name == look.Name, () => { _wLook = s.Name; WidgetChange(x => { string font = x.Look.Font; x.Look = WidgetLook.Of(s.Name); x.Look.Font = font; foreach (var i in x.Items) i.Look = null; }); }));
-                return With(new StackPanel(), styles, Gap(Muted("Es para todos. Con el lápiz del modo edición cada uno puede llevar el suyo."), 0, 2, 0, 12));
+                void Wear(string name) { _wLook = name; WidgetChange(x => { string font = x.Look.Font; x.Look = WidgetLook.Of(name); x.Look.Font = font; foreach (var i in x.Items) i.Look = null; }); }
+                var rich = new WrapPanel(); var styles = new WrapPanel();
+                foreach (var s in WidgetLook.Styles)
+                {
+                    if (!s.Rich) { styles.Children.Add(Chip(s.Name, s.Name == look.Name, () => Wear(s.Name))); continue; }
+                    // Los de lujo se enseñan con su dibujo, que con el nombre solo no se sabe cómo son.
+                    var tile = new Border { Width = 172, Padding = new Thickness(6, 6, 6, 8), Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(14), Cursor = System.Windows.Input.Cursors.Hand, Background = new SolidColorBrush(Color.FromRgb(28, 28, 30)), BorderThickness = new Thickness(2), BorderBrush = s.Name == look.Name ? Rainbow() : Brushes.Transparent };
+                    var name = Text(s.Name, 12.5, null, true); name.HorizontalAlignment = HorizontalAlignment.Center; name.Margin = new Thickness(0, 5, 0, 0);
+                    var mini = new WidgetItem { Kind = "reloj", W = 260, H = 136 };
+                    tile.Child = With(new StackPanel(), new Viewbox { Height = 82, Stretch = Stretch.Uniform, Child = new WidgetFace(mini, s, null) { IsHitTestVisible = false } }, name);
+                    tile.MouseLeftButtonUp += (o, e) => Wear(s.Name);
+                    rich.Children.Add(tile);
+                }
+                return With(new StackPanel(), Gap(Text("De lujo: con textura y joyas", 15, null, true), 0, 0, 0, 8), rich, Gap(Text("Sencillos", 15, null, true), 0, 4, 0, 8), styles, Gap(Muted("Es para todos. Con el lápiz del modo edición cada uno puede llevar el suyo."), 0, 2, 0, 12));
             }, 0, L.F("· {0}", look.Name)));
 
             page.Children.Add(Gap(Text("Elige los tuyos", 18, null, true), 0, 0, 0, 10));
@@ -64,7 +84,7 @@ namespace IconStudio
                 var face = new WidgetFace(k.New(), look, null) { IsHitTestVisible = false };
                 var stage = Rounded(wall == null ? null : Thumb(wall), 262, 186, 12);
                 stage.Child = new Viewbox { Child = face, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(8) };
-                var add = Btn(have == 0 ? "Añadir" : "Otro", () => WidgetChange(x => { var w = k.New(); PlaceFree(w, x.Items); x.Items.Add(w); x.On = true; }), have == 0);
+                var add = Btn(have == 0 ? "Añadir" : "Otro", () => WidgetChange(x => { var w = k.New(); if (k.Id == "spotify" && MelodyIsland() is string exe) w.Set["ruta"] = exe; PlaceFree(w, x.Items); x.Items.Add(w); x.On = true; }), have == 0);
                 add.Margin = new Thickness(0);
                 var row = new Grid { Margin = new Thickness(0, 10, 0, 0) };
                 row.Children.Add(With(new StackPanel { VerticalAlignment = VerticalAlignment.Center }, Text(k.Name, 14, null, true), Muted(have > 0 ? L.F("Tienes {0}", have) : k.Note, 11.5)));

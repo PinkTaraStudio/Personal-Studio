@@ -49,7 +49,10 @@ namespace IconStudio
             var kind = WidgetKind.Of(w.Kind);
             Width = w.W; Height = w.H;
             double fit = Math.Min(w.W / kind.W, w.H / kind.H);
-            _z = Math.Clamp(fit, .5, 6);
+            bool bare = Bare(w.Kind), rich = look.Rich && !bare;
+            var (line, stone, room) = rich ? JewelFrame.Measure(look, w.W, w.H) : (8, 0, 23);
+            if (rich) fit = Math.Min((w.W - 2 * room) / (kind.W - 46), (w.H - 2 * room) / (kind.H - 46));
+            _z = Math.Clamp(fit, .4, 6);
             var round = new CornerRadius(w.Kind == "agujas" ? Math.Min(w.W, w.H) / 2 : look.Round);
             var shadow = new Border { CornerRadius = round, Margin = new Thickness(10), Background = Brushes.Black, Opacity = look.Shadow };
             if (look.Shadow > 0) { shadow.Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 2, Opacity = .9 }; Children.Add(shadow); }
@@ -60,17 +63,20 @@ namespace IconStudio
             var edge = new Border { CornerRadius = round, Margin = new Thickness(8), BorderThickness = new Thickness(look.EdgeWidth), BorderBrush = Edge() };
             if (look.Glow > 0) edge.Effect = new DropShadowEffect { BlurRadius = 14, ShadowDepth = 0, Color = C(look.Accent), Opacity = look.Glow };
             if (look.Glow >= .8) Children.Add(new Border { CornerRadius = round, Margin = new Thickness(8), BorderThickness = new Thickness(look.EdgeWidth), BorderBrush = Edge(), Effect = new BlurEffect { Radius = 14 }, IsHitTestVisible = false });
+            if (rich) { foreach (var b in new[] { shadow, _glass, _tint }) b.Margin = new Thickness(line); edge.Visibility = Visibility.Collapsed; }
             var inner = new Grid { Margin = new Thickness(8) };
             _body.LayoutTransform = new ScaleTransform(_z, _z);
             _body.Margin = new Thickness(w.Kind is "agujas" or "fotos" ? 6 : 15);
-            bool bare = Bare(w.Kind);
+            if (rich) { inner.Margin = new Thickness(0); _body.Margin = new Thickness(w.Kind is "agujas" or "fotos" ? room - 9 : room); }
             if (bare) { _body.LayoutTransform = Transform.Identity; _body.Margin = new Thickness(0); inner.Margin = new Thickness(2); Children.Clear(); }
             inner.Children.Add(_body);
-            if (!bare) { Children.Add(_glass); Children.Add(_tint); Children.Add(edge); }
+            if (rich) Luxury(line, stone, round.TopLeft);
+            else if (!bare) { Children.Add(_glass); Children.Add(_tint); Children.Add(edge); }
             Children.Add(inner);
             System.Windows.Documents.TextElement.SetFontFamily(this, new FontFamily(look.Font + ", Tahoma, Segoe UI Emoji"));
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
             if (!bare) Decorate();
+            if (rich) Figure(line);
             Draw();
             Loaded += (s, e) => { if (_tick != null) _timer.Start(); };
             Unloaded += (s, e) => _timer.Stop();
@@ -238,7 +244,7 @@ namespace IconStudio
 
         StackPanel Title(string text, UIElement right = null)
         {
-            var icon = new System.Windows.Shapes.Path { Data = Shape("Corazones"), Fill = Main, Stretch = Stretch.Uniform, Width = 13, Height = 13, Margin = new Thickness(0, 1, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            FrameworkElement icon = Gem(19) is { } jewel ? M(jewel, -2, 0, 7, 0) : new System.Windows.Shapes.Path { Data = _k.Name == "Rosa Degradado" ? Geometry.Parse("M0,12 A12,12 0 1 1 24,12 A12,12 0 1 1 0,12 Z") : Shape("Corazones"), Fill = Main, Stretch = Stretch.Uniform, Width = 13, Height = 13, Margin = new Thickness(0, 1, 8, 0), VerticalAlignment = VerticalAlignment.Center };
             var g = new Grid();
             g.Children.Add(W(new StackPanel { Orientation = Orientation.Horizontal }, icon, T(text, 16, null, true)));
             if (right != null) g.Children.Add(right);

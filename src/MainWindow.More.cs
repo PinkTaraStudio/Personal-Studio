@@ -643,6 +643,7 @@ namespace IconStudio
                 top.Children.Add(Gap(left, 0, 0, 18, 0));
             }
             var mix = new StackPanel();
+            if (Roomy) mix.Width = 400;     // en dos columnas nadie le dice cuánto sitio hay: sin esto se corta por la derecha
             void Pick(string label, List<string> names, List<string> show, string now, Action<string> set)
             {
                 var g = new Grid { Margin = new Thickness(0, 0, 0, 7) };
@@ -801,6 +802,7 @@ namespace IconStudio
         void ApplyTheme(Theme t, bool ask = true)
         {
             var pack = _packs.FirstOrDefault(p => p.Name == t.Icons);
+            var rar = Engine.HasRar(pack) && Engine.WinRarExe() != null ? pack : null;
             string applied = null;
             try { applied = Engine.LoadBackup().Applied; } catch (Exception ex) when (Expected(ex)) { }
             if (applied == t.Icons || !My.Parts.Contains("Iconos")) pack = null;        // ya están: así no vuelve a pedir permiso
@@ -822,6 +824,7 @@ namespace IconStudio
                     if (paint) Step("Colores", () => Look.Apply(t.Paint));
                     if (widgets) Step("Widgets", () => { WidgetStore.Change(f => { string font = f.Look.Font; f.Look = WidgetLook.Of(t.Widgets); f.Look.Font = font; foreach (var i in f.Items) i.Look = null; }); if (WidgetStore.Running()) WidgetStore.Ring(); });
                     if (pack != null) Step("Iconos", () => icons = Engine.Apply(pack, off, tell));
+                    else if (My.WinRar && rar != null) Step("WinRAR", () => Engine.PutWinRar(rar));
                     return 0;
                 });
                 // El tema trae widgets: si estaban apagados se encienden, y si no había ninguno se pone un reloj, como en la vista previa.

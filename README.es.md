@@ -8,11 +8,11 @@
 
 ## Qué hace
 
-- **Temas completos.** 34 colecciones y varios perfiles que cambian iconos, cursores, fondo, botón de Inicio, colores y widgets con un clic. Primero lo ves en una vista previa: Windows no cambia hasta que pulsas *Poner*. También puedes mezclar piezas de unos y otros y guardar tu propio tema.
-- **Iconos.** 32 packs para carpetas, discos, Papelera, tipos de archivo y accesos directos de programas. Puedes importar los tuyos desde un ZIP, una carpeta o archivos ICO y PNG sueltos. Incluye un conversor de PNG a ICO.
-- **Cursores.** 32 packs, con cursores animados, en cinco tamaños.
-- **Fondos de pantalla.** 62 diseños, cada uno en ocho medidas. La app elige la que mejor le va a cada pantalla.
-- **Botón de Inicio.** 35 diseños para [StartAllBack](https://www.startallback.com/), o carga tu propio PNG.
+- **Temas completos.** 44 colecciones y varios perfiles que cambian iconos, cursores, fondo, botón de Inicio, colores y widgets con un clic. Primero lo ves en una vista previa: Windows no cambia hasta que pulsas *Poner*. También puedes mezclar piezas de unos y otros y guardar tu propio tema.
+- **Iconos.** 42 packs para carpetas, discos, Papelera, tipos de archivo y accesos directos de programas. Puedes importar los tuyos desde un ZIP, una carpeta o archivos ICO y PNG sueltos. Incluye un conversor de PNG a ICO.
+- **Cursores.** 42 packs, con cursores animados, en cinco tamaños.
+- **Fondos de pantalla.** 77 diseños, casi todos en ocho medidas. La app elige la que mejor le va a cada pantalla.
+- **Botón de Inicio.** 45 diseños para [StartAllBack](https://www.startallback.com/), o carga tu propio PNG.
 - **Widgets.** Relojes, calendario, notas, tareas, recordatorios, el tiempo, Pomodoro, agua, hábitos, fases de la luna, hora mundial, batería, calculadora y otros decorativos, como un gatito dormilón o una lámpara de lava. Van en el escritorio, detrás de tus ventanas.
 - **Colores.** Paletas que cambian el color de énfasis, el modo claro u oscuro y la transparencia.
 
@@ -86,7 +86,7 @@ Necesitas el [SDK de .NET 10](https://dotnet.microsoft.com/es-es/download/dotnet
 dotnet publish src/PersonalStudio.csproj -c Release -r win-x64 --self-contained false -o Programa
 ```
 
-En este repositorio están el código y los idiomas. Los diseños (`Packs`, `Cursores`, `Fondos` y `Decorado`) ocupan mucho, así que van en el ZIP de Releases: copia esas cuatro carpetas dentro de `Programa`, y `Botones de inicio` al lado de `Programa`.
+En este repositorio están el código y los idiomas. Los diseños ocupan mucho, así que van en el ZIP de Releases: copia dentro de `Programa` todas las carpetas que trae, y `Botones de inicio` al lado de `Programa`.
 
 ## Lo que no se puede
 

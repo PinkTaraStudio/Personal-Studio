@@ -62,6 +62,7 @@ namespace IconStudio
         const string ShellIcons = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons";
         const string UserClsid = @"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\";
         const string Classes = @"Software\Classes\";
+        const string AllFolders = @"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell";
         const string OldKit = @"\Iconos Windows 3D\";       // los archivos .reg que se usaban antes de esta app
         static readonly string[] AllowedShell = { "0", "3", "4", "7", "8", "9", "11", "29" };
 
@@ -131,7 +132,7 @@ namespace IconStudio
             using (var key = root.OpenSubKey(path))
             {
                 object data = key?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-                if (data != null && !(data is string s && Ours(s)))
+                if (data != null && !(data is string s && (Ours(s) || (name == "Logo" && s == "none"))))
                 {
                     var kind = key.GetValueKind(name);
                     saved.Existed = true;
@@ -197,6 +198,7 @@ namespace IconStudio
                 (Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), false),
                 (Environment.GetFolderPath(Environment.SpecialFolder.Programs), false),
                 (System.IO.Path.Combine(roaming, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), false),
+                (System.IO.Path.Combine(roaming, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu"), false),     // lo anclado al menú Inicio (StartAllBack)
                 (Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), true),
                 (Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), true)
             };
@@ -293,7 +295,10 @@ namespace IconStudio
                 catch (Exception ex) when (IsError(ex)) { report.Fail(slot.Name, Explain(ex)); }
             }
 
+            if (files.TryGetValue("carpeta", out string plain)) ApplyOwnFolders(b, plain, files.TryGetValue("usuario", out string me) ? me : plain, report);
+
             ApplyShortcuts(b, pack, files, report, tell);
+            ApplyWinRar(pack, report);
             ApplyShell(b, shell, report, tell);
 
             b.Applied = pack.Name;
@@ -301,6 +306,96 @@ namespace IconStudio
             CleanOld(dir);
             Refresh();
             return report;
+        }
+
+        const string FontsClsid = "{BD84B380-8CA2-1069-AB1D-08000948F534}";
+        // Contactos, Favoritos, Vínculos, Juegos guardados y Búsquedas: Windows les pone su propio dibujo amarillo.
+        static readonly string[] OwnIcon = { "56784854-C6CB-462B-8169-88E350ACB882", "1777F761-68AD-4D8A-87BD-30B759FA33DD", "BFB9D5E0-C6A9-404C-B2B2-AE6DB6AF4968", "4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4", "7D1D3A04-DEBB-4115-95CF-2F29DA2920DA" };
+
+        /// <summary>Las carpetas que se quedaban amarillas: las que enseñan una miniatura, las del escritorio, la del usuario y Fuentes.</summary>
+        static void ApplyOwnFolders(Backup b, string plain, string user, Report report)
+        {
+            void Try(string name, Action what) { try { what(); } catch (Exception ex) when (IsError(ex)) { report.Fail(name, Explain(ex)); } }
+
+            // Con un dibujo, Windows lo mete DENTRO de la carpeta amarilla. Con uno que no existe, deja de hacer miniaturas de carpetas y usa el icono del tema.
+            Try("Carpetas con miniatura", () => { SetUser(b, AllFolders, "Logo", System.IO.Path.Combine(Active, "sin-miniatura.png")); report.NeedsExplorer = true; });
+            Try("Fuentes", () => SetUser(b, Classes + @"CLSID\" + FontsClsid + @"\DefaultIcon", "", plain + ",0"));
+
+            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (Directory.Exists(home)) Try("Tu usuario", () => SetFolderIcon(b, home, user));
+            foreach (var id in OwnIcon)
+            {
+                string folder = Native.KnownFolder(new Guid(id));
+                if (folder != null && Directory.Exists(folder)) Try(System.IO.Path.GetFileName(folder), () => SetFolderIcon(b, folder, plain));
+            }
+
+            // Windows pinta siempre de amarillo las carpetas con algo dentro en las vistas de iconos grandes.
+            // Lo único que respeta es el icono de cada carpeta, así que se le pone a las que se ven a diario.
+            Try("Carpetas de tus discos", () =>
+            {
+                var list = EveryDay().Where(f => CanDress(f)).Take(1500).ToList();
+                foreach (var folder in list)
+                {
+                    string ini = System.IO.Path.Combine(folder, "desktop.ini");
+                    if (b.Files.Any(f => string.Equals(f.Path, ini, StringComparison.OrdinalIgnoreCase))) continue;
+                    byte[] old = File.Exists(ini) ? File.ReadAllBytes(ini) : null;
+                    b.Files.Add(new SavedFile { Path = ini, Existed = old != null, Bytes = old == null ? null : Convert.ToBase64String(old), Attributes = old == null ? 0 : (int)File.GetAttributes(ini), Folder = folder, FolderAttributes = (int)File.GetAttributes(folder) });
+                }
+                SaveBackup(b);                  // primero la copia de todas, después los cambios
+                int done = 0;
+                foreach (var folder in list) try { SetFolderIcon(b, folder, plain); done++; } catch (Exception ex) when (IsError(ex)) { }   // las que Windows protege se quedan como están
+                report.Add("Carpetas de tus discos", done.ToString());
+            });
+        }
+
+        static readonly HashSet<string> NotMine = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Windows", "Windows.old", "Program Files", "Program Files (x86)", "ProgramData", "Users", "PerfLogs", "Recovery", "WindowsApps", "System Volume Information", "$RECYCLE.BIN", "node_modules" };
+
+        /// <summary>Las de la raíz de cada disco, las de dentro de esas (menos en el disco de Windows) y las de Escritorio, Documentos, Descargas, Imágenes, Música y Vídeos.</summary>
+        static IEnumerable<string> EveryDay()
+        {
+            string system = System.IO.Path.GetPathRoot(Environment.SystemDirectory);
+            foreach (var id in new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos })
+                foreach (var f in Inside(Environment.GetFolderPath(id))) yield return f;
+            foreach (var f in Inside(Native.KnownFolder(new Guid("374DE290-123F-4565-9164-39C4925E467B")))) yield return f;
+            var disks = DriveInfo.GetDrives().Where(d => { try { return d.DriveType == DriveType.Fixed && d.IsReady; } catch (IOException) { return false; } }).Select(d => d.RootDirectory.FullName).ToList();
+            var top = disks.ToDictionary(d => d, d => Inside(d).ToList());
+            foreach (var d in disks) foreach (var f in top[d]) yield return f;
+            foreach (var d in disks.Where(d => !string.Equals(d, system, StringComparison.OrdinalIgnoreCase)))
+                foreach (var f in top[d]) foreach (var g in Inside(f)) yield return g;
+        }
+
+        static IEnumerable<string> Inside(string folder)
+        {
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return Array.Empty<string>();
+            string root = System.IO.Path.GetPathRoot(folder);
+            bool isRoot = string.Equals(root.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            bool system = string.Equals(root, System.IO.Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                return Directory.GetDirectories(folder).Where(d =>
+                {
+                    string name = System.IO.Path.GetFileName(d);
+                    // «Program Files» de un disco de juegos sí se cambia; la de Windows, no.
+                    if (name.StartsWith(".") || name.StartsWith("$")) return false;
+                    return !(isRoot && NotMine.Contains(name) && (system || !name.StartsWith("Program Files", StringComparison.OrdinalIgnoreCase)));
+                }).ToList();
+            }
+            catch (Exception ex) when (IsError(ex)) { return Array.Empty<string>(); }
+        }
+
+        /// <summary>Ni ocultas ni de sistema ni enlaces, y si ya tiene un icono elegido por la persona, se respeta.</summary>
+        static bool CanDress(string folder)
+        {
+            try
+            {
+                if ((File.GetAttributes(folder) & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) != 0) return false;
+                if (Directory.Exists(System.IO.Path.Combine(folder, ".git"))) return false;      // para no meter un archivo en sus proyectos
+                string ini = System.IO.Path.Combine(folder, "desktop.ini");
+                if (!File.Exists(ini)) return true;
+                string now = ReadIni(ini);
+                return !now.Contains("Icon", StringComparison.OrdinalIgnoreCase) || Ours(now);
+            }
+            catch (Exception ex) when (IsError(ex)) { return false; }
         }
 
         /// <summary>El icono «normal» de la Papelera es el del estado en que esté ahora.</summary>
@@ -449,7 +544,7 @@ namespace IconStudio
         {
             string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var list = new List<string>();
-            foreach (var dir in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), System.IO.Path.Combine(roaming, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar") }.Where(Directory.Exists))
+            foreach (var dir in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), System.IO.Path.Combine(roaming, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), System.IO.Path.Combine(roaming, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu") }.Where(Directory.Exists))
                 foreach (var f in Directory.GetFiles(dir, "*.lnk"))
                     try
                     {
@@ -530,6 +625,53 @@ namespace IconStudio
                 if (done > 0) report.Add(app.Name, done == 1 ? "1 acceso directo" : L.F("{0} accesos directos", done));
                 else report.Fail(app.Name, error ?? "su acceso directo es para todos los usuarios y la app no lo toca");
             }
+        }
+
+        // ---------- WinRAR ----------
+
+        const string RarName = "Personal Studio";
+        static string RarHome => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinRAR");
+        static string RarTheme => System.IO.Path.Combine(RarHome, "Themes", RarName);
+        const string RarKey = @"Software\WinRAR\Interface\Themes";
+
+        public static string RarFolder(Pack p) => string.IsNullOrEmpty(p?.Dir) ? null : System.IO.Path.Combine(p.Dir, "WinRAR");
+        public static bool HasRar(Pack p) => RarFolder(p) is string d && File.Exists(System.IO.Path.Combine(d, "Toolbar", "Add.png"));
+
+        public static string WinRarExe()
+        {
+            foreach (var root in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+            {
+                string exe = System.IO.Path.Combine(Environment.GetFolderPath(root), "WinRAR", "WinRAR.exe");
+                if (File.Exists(exe)) return exe;
+            }
+            return null;
+        }
+
+        /// <summary>WinRAR tiene un solo tema nuestro, «Personal Studio», y aquí se le cambian los dibujos. Los demás temas no se tocan.</summary>
+        public static void PutWinRar(Pack pack)
+        {
+            string from = RarFolder(pack);
+            foreach (var f in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+            {
+                string to = System.IO.Path.Combine(RarTheme, System.IO.Path.GetRelativePath(from, f));
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(to));
+                File.Copy(f, to, true);
+            }
+            Settings.Current.NowWinRar = pack.Name;
+        }
+
+        /// <summary>true = WinRAR ya usa nuestro tema; null = no se sabe.</summary>
+        public static bool? RarChosen()
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(RarKey);
+            return k?.GetValue("ActivePath") is string v ? v.TrimEnd('\\').EndsWith("\\" + RarName, StringComparison.OrdinalIgnoreCase) : null;
+        }
+
+        static void ApplyWinRar(Pack pack, Report report)
+        {
+            if (!Settings.Current.WinRar || !HasRar(pack) || WinRarExe() == null) return;
+            try { PutWinRar(pack); report.Add("WinRAR", "se ve al abrirlo otra vez"); }
+            catch (Exception ex) when (IsError(ex)) { report.Fail("WinRAR", Explain(ex)); }
         }
 
         /// <summary>La flecha va encima de otros iconos: se reduce y se pone en la esquina de abajo a la izquierda.</summary>
@@ -746,20 +888,21 @@ namespace IconStudio
         public static string RestartExplorer()
         {
             int session = Process.GetCurrentProcess().SessionId;
+            var size = DesktopSize.Read(); DesktopSize.Note(size);
             foreach (var p in Process.GetProcessesByName("explorer"))
                 using (p)
                     try { if (p.SessionId == session) { p.Kill(); p.WaitForExit(5000); } }
                     catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException) { }
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), cache = System.IO.Path.Combine(local, @"Microsoft\Windows\Explorer");
             var old = new List<string> { System.IO.Path.Combine(local, "IconCache.db") };
-            if (Directory.Exists(cache)) old.AddRange(Directory.GetFiles(cache, "iconcache_*.db"));
+            if (Directory.Exists(cache)) { old.AddRange(Directory.GetFiles(cache, "iconcache_*.db")); old.AddRange(Directory.GetFiles(cache, "thumbcache_*.db")); }
             foreach (var f in old) try { if (File.Exists(f)) File.Delete(f); } catch (Exception ex) when (IsError(ex)) { }
             for (int i = 0; i < 15; i++)
             {
-                if (Process.GetProcessesByName("explorer").Any(p => p.SessionId == session)) return null;    // Windows lo ha abierto solo
+                if (Process.GetProcessesByName("explorer").Any(p => p.SessionId == session)) { DesktopSize.Restore(size); return null; }    // Windows lo ha abierto solo
                 System.Threading.Thread.Sleep(200);
             }
-            try { Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = true })?.Dispose(); return null; }
+            try { Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = true })?.Dispose(); DesktopSize.Restore(size); return null; }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || IsError(ex)) { return ex.Message; }
         }
 

@@ -403,6 +403,19 @@ namespace IconStudio
             switch (_w.Kind)
             {
                 case "reloj": Head("Reloj"); Pick("Segundos", new[] { "No", "Sí" }, _w.Get("segundos") == "si" ? "Sí" : "No", v => Save(i => i.Set["segundos"] = v == "Sí" ? "si" : "no")); break;
+                case "gigante":
+                    Head("Reloj gigante");
+                    void Choose(string label, string key, string[] names, string usual) => Pick(label, names, _w.Get(key, usual), v => { _w.Set[key] = v; Save(i => i.Set[key] = v); });
+                    Choose("Forma", "forma", WidgetFace.ClockShapes, WidgetFace.ClockShapes[0]);
+                    Choose("Color", "color", WidgetFace.ClockColours, WidgetFace.ClockColours[0]);
+                    Choose("Fecha", "fecha", WidgetFace.ClockDates, WidgetFace.ClockDates[0]);
+                    Choose("Segundos", "segundos", new[] { "No", "Sí" }, "No");
+                    _p.Children.Add(new TextBlock { Text = L.T("Para hacerlo más grande, arrastra la esquina de abajo a la derecha."), TextWrapping = TextWrapping.Wrap, Opacity = .65, FontSize = 12 }); break;
+                case "papelera":
+                    Head("Papelera grande");
+                    void Bin(string label, string key, string[] names) => Pick(label, names, _w.Get(key, names[0]), v => { _w.Set[key] = v; Save(i => i.Set[key] = v); });
+                    Bin("Cuál", "cual", WidgetFace.BinNames); Bin("Debajo", "debajo", WidgetFace.BinWords);
+                    _p.Children.Add(new TextBlock { Text = L.T("Un clic la abre. No borra nada. Para hacerla más grande, arrastra la esquina de abajo a la derecha."), TextWrapping = TextWrapping.Wrap, Opacity = .65, FontSize = 12 }); break;
                 case "tiempo": Head("El tiempo"); Text("Tu ciudad", "ciudad"); _p.Children.Add(new TextBlock { Text = L.T("Se mira en Open-Meteo cada media hora. Solo se envía el nombre de la ciudad."), TextWrapping = TextWrapping.Wrap, Opacity = .65, FontSize = 12 }); break;
                 case "frase": Head("Tu frase"); Text("Texto", "texto"); break;
                 case "cuenta":
@@ -454,7 +467,7 @@ namespace IconStudio
                 case var k when k.StartsWith("d_"):
                     Head("Dibujo");
                     Pick("Cuál", Sprites.VersionsOf(k[2..]), _w.Get("cual", "Automático"), v => { _w.Set["cual"] = v; Save(i => i.Set["cual"] = v); });
-                    Pick("Colores", new[] { "Los del tema", "Los suyos" }, _w.Get("color", "tema") == "tema" ? "Los del tema" : "Los suyos", v => { string c = v == "Los suyos" ? "suyo" : "tema"; _w.Set["color"] = c; Save(i => i.Set["color"] = c); });
+                    Pick("Colores", new[] { "Los del tema", "Los suyos" }, _w.Get("color", _w.Kind == "d_pantera" ? "suyo" : "tema") == "tema" ? "Los del tema" : "Los suyos", v => { string c = v == "Los suyos" ? "suyo" : "tema"; _w.Set["color"] = c; Save(i => i.Set["color"] = c); });
                     _p.Children.Add(new TextBlock { Text = L.T("En automático cambia con la colección. Se tiñe el rosa; los otros traen sus colores."), TextWrapping = TextWrapping.Wrap, Opacity = .65, FontSize = 12 }); break;
                 case "spotify":
                     Head("Tu programa de música");
@@ -465,6 +478,11 @@ namespace IconStudio
             Head("Aspecto");
             Pick("Estilo", WidgetLook.Styles.Select(x => x.Name).ToArray(), _look.Name, v => { string font = _look.Font; _look = WidgetLook.Of(v); _look.Font = font; Style2(); Build(); });
             Pick("Letra", WidgetLook.Fonts.Where(f => Fonts.SystemFontFamilies.Any(x => x.Source == f)).ToArray(), _look.Font, v => { _look.Font = v; Style2(); });
+            Pick("Textura", Jewels.Papers, string.IsNullOrEmpty(_look.Paper) ? "Ninguna" : _look.Paper, v => { _look.Paper = v; if (_look.Frame == null) _look.Frame = "Metal"; Style2(); });
+            Pick("Marco", Jewels.Frames, _look.Frame ?? "Ninguno", v => { _look.Frame = v; if (v != "Cristales" && (_look.Stones ?? "").Split(',').Any(x => !Jewels.Stones.Contains(x.Trim()))) _look.Stones = "diamante,rosa"; if (v == "Cristales" && (_look.Stones ?? "").Split(',').Any(x => Jewels.Stones.Contains(x.Trim()) && x != "rosa")) _look.Stones = "blanco,rosa,morado"; Style2(); });
+            Pick("Metal", new[] { "Oro", "Oro rosa", "Plata" }, _look.Metal, v => { _look.Metal = v; Style2(); });
+            Pick("Figura", Jewels.Charms, _look.Charm ?? "Ninguna", v => { _look.Charm = v; Style2(); });
+            if (_look.Rich) Slide("Oscurecer", 0, .9, _look.Veil, v => _look.Veil = v);
             Pick("Adornos", WidgetLook.Decos, _look.Deco, v => { _look.Deco = v; Style2(); });
             Slide("Opacidad", 0, 1, _look.Solid, v => _look.Solid = v);
             Slide("Desenfoque", 0, 60, _look.Blur, v => _look.Blur = v);

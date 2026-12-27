@@ -22,7 +22,7 @@ namespace IconStudio
     public sealed partial class WidgetFace
     {
         /// <summary>Dibujos sueltos, sin cristal ni marco.</summary>
-        public static bool Bare(string kind) => kind == "gif" || kind.StartsWith("d_");
+        public static bool Bare(string kind) => kind is "gif" or "gigante" or "papelera" || kind.StartsWith("d_");
 
         void Keep(string key, string value) { _w.Set[key] = value; _change?.Invoke(w => w.Set[key] = value); }
         void Again() { _timer.Stop(); _tick = null; _body.Children.Clear(); Draw(); if (_tick != null && IsLoaded) _timer.Start(); }
@@ -58,8 +58,11 @@ namespace IconStudio
 
         bool More()
         {
+            if (_k.Rich && Fancy()) return true;
             switch (_w.Kind)
             {
+                case "gigante": Giant(); return true;
+                case "papelera": Bin(); return true;
                 case "pomodoro": Pomodoro(); return true;
                 case "crono": Watch(); return true;
                 case "agenda": Agenda(); return true;
@@ -694,7 +697,7 @@ namespace IconStudio
         void Sprite()
         {
             var (file, own) = Sprites.Pick(_w.Kind[2..], _w.Get("cual"), _k);
-            bool tint = !own && _w.Get("color", "tema") == "tema";
+            bool tint = !own && _w.Get("color", _w.Kind == "d_pantera" ? "suyo" : "tema") == "tema";
             var s = Sprites.Load(file, (int)Math.Clamp((Math.Min(_w.W, _w.H) - 4) * VisualTreeHelper.GetDpi(this).DpiScaleX, 60, 400), tint ? _k : null, _demo);
             if (s == null) { _body.Children.Add(Mid(T(L.F("Falta el dibujo «{0}»", file), 13, Soft))); return; }
             Play(s.Frames, s.Wait);

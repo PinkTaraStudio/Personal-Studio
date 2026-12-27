@@ -27,6 +27,15 @@ namespace IconStudio
         public string Ink { get; set; } = "#FFFFFF";
         public string Font { get; set; } = "Tahoma";
         public string Deco { get; set; } = "Mariposas";
+        // Los de lujo: textura de verdad y marco de joyas. Sin esto, el widget es como siempre.
+        public string Paper { get; set; }               // imagen de la carpeta Texturas
+        public double Veil { get; set; } = .45;         // lo que se oscurece para que se lea
+        public string Frame { get; set; }               // Jewels.Frames
+        public string Metal { get; set; } = "Oro";
+        public string Stones { get; set; }              // colores de las piedras, con comas
+        public string Pearl { get; set; }
+        public string Charm { get; set; }               // figura de la esquina
+        [System.Text.Json.Serialization.JsonIgnore] public bool Rich => !string.IsNullOrEmpty(Paper) && Paper != "Ninguna" || !string.IsNullOrEmpty(Frame) && Frame != "Ninguno";
         public WidgetLook Copy() => (WidgetLook)MemberwiseClone();
 
         static WidgetLook L(string name, string fill, string fill2, double solid, double blur, string edge, string edge2, string accent, string accent2, string deco, double glow = .3, string ink = "#FFFFFF") =>
@@ -34,14 +43,65 @@ namespace IconStudio
 
         static WidgetLook Neon() { var n = L("Cyberpunk Neon", "#07040F", "#0B0618", .84, 12, "#FF2BD0", "#19C8FF", "#FF5FDC", "#19C8FF", "Ninguno", 1); n.EdgeWidth = 2.2; n.Round = 18; return n; }
 
+        static WidgetLook R(string name, string paper, string frame, string metal, string stones, string charm, string fill, string accent, string accent2, double veil = .45, string pearl = "blanca", double round = 22, string ink = "#FFFFFF") =>
+            new WidgetLook { Name = name, Paper = paper, Frame = frame, Metal = metal, Stones = stones, Charm = charm, Pearl = pearl, Veil = veil, Fill = fill, Fill2 = fill, Solid = 1, Blur = 0, Edge = accent, Edge2 = accent2, Accent = accent, Accent2 = accent2, Ink = ink, Round = round, Shadow = .55, Glow = .5, Deco = "Ninguno" };
+
         /// <summary>Contorno gordito y sin cristal, como los iconos cartoon.</summary>
         static WidgetLook Toon(string name, string fill, string fill2, string ink, string accent, string accent2, string deco) =>
             new WidgetLook { Name = name, Fill = fill, Fill2 = fill2, Solid = 1, Blur = 0, Edge = ink, Edge2 = ink, EdgeWidth = 3, Round = 26, Shadow = .35, Glow = 0, Accent = accent, Accent2 = accent2, Ink = ink, Deco = deco };
 
-        public static readonly WidgetLook[] Styles =
+        static readonly WidgetLook[] Every =
         {
+            R("Mármol Negro", "marmol negro", "Piedras", "Oro", "diamante,onix", null, "#08070A", "#FFD36B", "#FFF1C2", .42),
+            R("Mármol Azul", "marmol azul", "Piedras", "Oro", "zafiro,aguamarina", null, "#030A1C", "#8FC4FF", "#FFE08A", .42),
+            R("Mármol Morado", "marmol morado", "Piedras", "Oro", "amatista,rosa", null, "#0E0320", "#D9B3FF", "#FFE08A", .42),
+            R("Mármol Rosa", "marmol rosa", "Piedras", "Oro", "rosa,rubi", null, "#22040F", "#FFB3D4", "#FFE08A", .42),
+            R("Mármol Verde", "marmol verde", "Piedras", "Oro", "esmeralda,topacio", null, "#02140C", "#8FF0BE", "#FFE08A", .42),
+            R("Oro Negro", "oro liquido", "Cordón", "Oro", "topacio,diamante", null, "#080604", "#FFD25E", "#FFF0B8", .4),
+            R("Humo Holográfico", "humo holografico", "Brillantes", "Plata", "amatista,aguamarina,rosa", null, "#08060E", "#D9B8FF", "#9BF0E0", .42),
+            R("Cristal Negro", "cristal negro", "Cristales", "Plata", "humo,blanco,humo", null, "#050507", "#F2F2FA", "#A8C8FF", .3),
+            R("Cristal Rosa", "cristal rosa", "Cristales", "Plata", "rosa,morado,blanco", null, "#2A0A30", "#FFD0EC", "#D9C4FF", .5),
+            R("Pantera Neón", "piel de pantera violeta", "Cristales", "Plata", "morado,rosa,morado", null, "#08040E", "#FF7AE0", "#B48CFF", .45),
+            R("Pantera Fucsia", "piel de pantera", "Brillantes", "Plata", "rosa,rubi", "pantera", "#0A0309", "#FF5FB4", "#FFB3DC", .42),
+            R("Pantera y Luna", "noche estrellada", "Luna", "Plata", "diamante", null, "#05060F", "#C9D4FF", "#FFFFFF", .4),
+            R("Búho Fucsia", "plumas fucsia", "Piedras", "Plata", "rosa,onix", "buho", "#0A0208", "#FF6ABF", "#FFC0E2", .5),
+            R("Caballo de Noche", "crin", "Metal", "Plata", "rosa", "caballo", "#080207", "#FF70C4", "#FFD0EA", .42),
+            R("Pavo Real", "plumas de pavo real", "Piedras", "Oro", "esmeralda,zafiro,aguamarina", "pluma", "#020A0C", "#5FF0DC", "#FFD779", .5),
+            R("Lobo Azul", "pelo de lobo", "Cristales", "Plata", "azul,cian,blanco", "lobo", "#02060F", "#7CC4FF", "#D6F0FF", .42),
+            R("Orquídea Morada", "petalos de orquidea", "Perlas", "Plata", "amatista,rosa", "orquidea", "#12021C", "#F0B3FF", "#FFD9FA", .5, "rosa"),
+            R("Colibrí Arcoíris", "plumas de colibri", "Brillantes", "Oro", "rosa,esmeralda,zafiro,topacio,amatista", "colibri", "#0A0410", "#FF8AD8", "#8FF0C8", .5),
+            R("Loto Rosa", "agua rosa", "Perlas", "Plata", "rosa,diamante", "loto", "#1C020E", "#FF9CCB", "#FFE0F0", .48, "rosa"),
+            R("Bosque Mágico", "bosque", "Cristales", "Plata", "morado,azul,cian", "seta", "#07041A", "#C9A0FF", "#8FE0FF", .38),
+            R("Atlántida", "fondo del mar", "Perlas", "Oro", "aguamarina,zafiro", null, "#01141C", "#7FF2F0", "#FFE9B0", .45),
+            R("Girasol de Noche", "noche estrellada", "Cordón", "Oro", "topacio", "girasol", "#07061A", "#FFD24A", "#FFF0B0", .3),
+            R("Flor Rosa", "petalos rosas", "Brillantes", "Plata", "rosa", "flor rosa", "#1A0210", "#FF9CD0", "#FFE0F0", .5),
+            R("Flor Roja", "cristal rojo", "Cristales", "Plata", "rojo,humo,humo", null, "#0A0203", "#FF5A66", "#FFD0D0", .3),
+            R("Rosa y Mariposa", "petalos rojos", "Perlas", "Oro", "rubi,diamante", "rosa", "#160204", "#FF8A90", "#FFE3C4", .52, "dorada"),
+            R("Atardecer Rosa", "cielo rosa", "Perlas", "Oro rosa", "rosa,topacio", "cosmos", "#4A1430", "#FFE0EC", "#FFE9A8", .42),
+            R("Rincón Acogedor", "madera", "Cordón", "Oro", "topacio,rubi", "taza", "#1E0C04", "#FFC98A", "#FFE9C4", .4),
+            R("Luna Rosa", "cielo de luna rosa", "Luna", "Plata", "diamante", null, "#0A0208", "#FF8ACB", "#FFC2E4", .3, "rosa"),
+            R("Luna Blanca", "cielo de luna", "Luna", "Plata", "diamante", null, "#05060A", "#E6ECFF", "#FFFFFF", .3),
+            R("Plumas Fucsia", "pluma de neon", "Brillantes", "Plata", "rosa,diamante", null, "#0C0208", "#FF7AC2", "#FFD0EA", .5),
+            R("Nubes Rosas", "nubes de algodon", "Perlas", "Oro rosa", "rosa,diamante", null, "#3A0828", "#FFE0F0", "#FFFFFF", .5, "rosa", 34),
+            R("Rincón Gamer", "ciudad de neon", "Cristales", "Plata", "rosa,morado", "perrito", "#0A0312", "#FF7AE6", "#B08CFF", .42),
+            R("Ratoncito", "mantita de huellas", "Perlas", "Oro rosa", "rosa,topacio", "raton", "#32141A", "#FFD0B8", "#FFF0D0", .48, "blanca", 30),
+            R("Gatito Feliz", "mantita rosa", "Perlas", "Plata", "rosa,diamante", "gatito feliz", "#34101C", "#FFD3E0", "#FFF1DC", .48, "blanca", 32),
+            R("Buhardilla del Ratoncito", "manta de cuadros", "Perlas", "Oro rosa", "rosa,topacio", "ratoncito lector", "#30101F", "#FFD0B8", "#FFF0D0", .54, "rosa", 30),
+            R("Conejita Lectora", "alfombra rosa", "Perlas", "Oro rosa", "rosa,diamante", "conejita", "#34142A", "#FFD9EA", "#FFF6EC", .52, "blanca", 36),
+            R("Zorrito Lector", "techo con luces", "Piedras", "Oro", "topacio,rosa", "zorrito", "#1E0D06", "#FFC27A", "#FFE9C8", .56),
+            R("Rosa Pastelito", "luz rosa y negro", "Perlas", "Plata", "diamante,onix", null, "#120C10", "#F8D4E0", "#FFFFFF", .40, "rosa", 30),
+            R("Yin Yang", "luz blanca y negra", "Perlas", "Plata", "diamante,onix", null, "#08080A", "#FFFFFF", "#C9C9D0", .42, "blanca", 30),
+            R("Atrapasueños", "luz atrapasuenos", "Perlas", "Plata", "amatista,rosa,aguamarina", null, "#120A20", "#E3D3FA", "#F4B4D0", .42, "rosa", 30),
+            R("Infinito", "luz infinito", "Brillantes", "Plata", "zafiro,amatista", null, "#080A1C", "#B4C8FF", "#7FDDFF", .42, "blanca", 28),
+            R("Árbol de la Vida", "luz arbol de la vida", "Cordón", "Oro", "esmeralda,topacio", null, "#100C06", "#BFDDB0", "#E2B45E", .42, "dorada", 26),
+            R("Trébol de la Suerte", "luz trebol de la suerte", "Piedras", "Oro", "esmeralda,topacio", null, "#04120A", "#A4E8BC", "#F0CB6B", .42, "dorada", 28),
+            R("Luna y Sol", "luz luna y sol", "Perlas", "Oro", "topacio,diamante", null, "#090B18", "#FFE2A0", "#C4D0F0", .42, "dorada", 28),
+            R("Ojo Turco", "luz ojo turco", "Piedras", "Plata", "zafiro,aguamarina,diamante", null, "#050A1C", "#A6D8FA", "#FFFFFF", .42, "blanca", 30),
+            R("Llave y Corazón", "luz llave y corazon", "Perlas", "Oro rosa", "rubi,rosa", null, "#1A060B", "#F7C4BA", "#EDBE72", .42, "rosa", 30),
+            R("Mantita de lana", "lana rosa", "Perlas", "Oro rosa", "rosa,amatista", null, "#3A1026", "#FFD9EA", "#FFF0D8", .5, "blanca", 34),
+            L("Rosa Degradado", "#6B4654", "#0D090B", .84, 14, "#F8D4E0", "#6B4654", "#F8D4E0", "#FFF0F5", "Ninguno", .3),
             L("Glass", "#1A1024", "#120C1C", .42, 26, "#66FFFFFF", "#22FFFFFF", "#FDA4CF", "#C4A7FF", "Ninguno", 0),
-            L("Aurora Glass", "#FFFFFF", "#C4A7FF", .13, 34, "#CCFFFFFF", "#55FFFFFF", "#FFC2DD", "#BFE4FF", "Estrellas", .15),
+            L("HyperGlass", "#FFFFFF", "#C4A7FF", .13, 34, "#CCFFFFFF", "#55FFFFFF", "#FFC2DD", "#BFE4FF", "Estrellas", .15),
             L("Negro puro", "#000000", "#000000", 1, 0, "#3A3A3A", "#2A2A2A", "#FDA4CF", "#C4A7FF", "Ninguno", 0),
             L("Pastel", "#FFE9F4", "#E9E2FF", .92, 0, "#FFFFFF", "#FFD3E8", "#E0679F", "#8F78D8", "Flores", 0, "#4A3350"),
             L("Multicolor", "#0A0810", "#0A0810", .82, 12, "#FDA4CF", "#8FD3FF", "#FDA4CF", "#8FD3FF", "Corazones", .35),
@@ -78,7 +138,9 @@ namespace IconStudio
             Toon("Cartoon Grape", "#FAF5FF", "#DCC9FF", "#2A1650", "#6A3FC4", "#C8468C", "Corazones"),
             Toon("Cartoon Peach", "#FFF7EF", "#FFD9BF", "#4A1D1A", "#D9552C", "#D0468A", "Flores"),
         };
-        public static WidgetLook Of(string name) => (Styles.FirstOrDefault(s => s.Name == name) ?? Styles[0]).Copy();
+        /// <summary>Solo los estilos que tienen su textura en la carpeta. / Only the styles whose texture is present.</summary>
+        public static readonly WidgetLook[] Styles = Every.Where(s => string.IsNullOrEmpty(s.Paper) || s.Paper == "Ninguna" || new[] { ".png", ".jpg" }.Any(x => System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "Texturas", s.Paper + x)))).ToArray();
+        public static WidgetLook Of(string name) => (Styles.FirstOrDefault(s => s.Name == name) ?? Styles.First(s => s.Name == "Glass")).Copy();
         public static readonly string[] Decos = { "Ninguno", "Mariposas", "Corazones", "Estrellas", "Flores", "Lunas" };
         public static readonly string[] Fonts = { "Tahoma", "Segoe UI", "Bahnschrift", "Century Gothic", "Segoe Print", "Segoe Script", "Comic Sans MS", "Georgia", "Gabriola", "Consolas" };
     }
@@ -134,6 +196,7 @@ namespace IconStudio
         public static readonly WidgetKind[] All =
         {
             new WidgetKind { Id = "reloj", Group = "Hora", Name = "Reloj", Note = "Hora grande y fecha", W = 330, H = 150 },
+            new WidgetKind { Id = "gigante", Group = "Hora", Name = "Reloj gigante", Note = "Sin fondo, con la fecha debajo", W = 480, H = 340 },
             new WidgetKind { Id = "agujas", Group = "Hora", Name = "Reloj de agujas", Note = "Redondo", W = 180, H = 180 },
             new WidgetKind { Id = "calendario", Group = "Hora", Name = "Calendario", Note = "El mes, con flechas", W = 280, H = 260 },
             new WidgetKind { Id = "tiempo", Group = "Hora", Name = "El tiempo", Note = "Escribe tu ciudad", W = 280, H = 150 },
@@ -162,6 +225,7 @@ namespace IconStudio
             new WidgetKind { Id = "webs", Group = "Accesos", Name = "Webs favoritas", Note = "A un clic", W = 320, H = 140 },
             new WidgetKind { Id = "carpetas", Group = "Accesos", Name = "Carpetas", Note = "Las que más abres", W = 320, H = 140, Start = w => { foreach (var f in new[] { Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) }) if (Directory.Exists(f)) w.Lines.Add(new WidgetLine { Text = f }); } },
             new WidgetKind { Id = "paleta", Group = "PC", Name = "Paleta de colores", Note = "Pulsa y copia el código", W = 310, H = 150 },
+            new WidgetKind { Id = "papelera", Group = "Accesos", Name = "Papelera grande", Note = "Un clic y se abre", W = 260, H = 290 },
             new WidgetKind { Id = "d_mariposa", Group = "Decorado", Name = "Mariposa", Note = "Aletea", W = 220, H = 220 },
             new WidgetKind { Id = "d_gato", Group = "Decorado", Name = "Gatito dormilón", Note = "Respira y se mece", W = 240, H = 240 },
             new WidgetKind { Id = "d_luna", Group = "Decorado", Name = "Luna y estrellas", Note = "Brilla y se balancea", W = 240, H = 240 },

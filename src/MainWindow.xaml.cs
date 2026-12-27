@@ -19,7 +19,7 @@ namespace IconStudio
         static readonly string[] Sweets = { "#FDA4CF", "#C4A7FF", "#8FD3FF", "#98F0C4", "#FFE08A", "#FFB996", "#FF9FA8", "#8CEFEA" };
         static readonly (string name, string icon)[] Pages =
         {
-            ("Inicio", "\uE80F"), ("Temas completos", "\uE790"), ("Iconos", "\uE8B9"), ("Cursores", "\uE8B0"), ("Fondos de pantalla", "\uE91B"), ("Botón de Inicio", "\uE782"), ("Widgets", "\uE74C"),
+            ("Inicio", "\uE80F"), ("Temas completos", "\uE790"), ("Iconos", "\uE8B9"), ("Cursores", "\uE8B0"), ("Fondos de pantalla", "\uE91B"), ("Botón de Inicio", "\uE782"), ("WinRAR", "\uF012"), ("Widgets", "\uE74C"),
             ("Barra de tareas", "\uE75B"), ("Colores", "\uE2B1"), ("Herramientas", "\uE90F"), ("Copias y restauración", "\uE777"), ("Ajustes", "\uE713")
         };
 
@@ -31,7 +31,7 @@ namespace IconStudio
 
         public MainWindow()
         {
-            InitializeComponent();
+            InitializeComponent(); VersionText.Text = typeof(MainWindow).Assembly.GetName().Version.ToString(3);
             var s = Settings.Current;
             if (s.Width >= MinWidth && s.Height >= MinHeight)
             {
@@ -268,7 +268,7 @@ namespace IconStudio
                 body = page switch
                 {
                     "Inicio" => HomePage(), "Temas completos" => ThemesPage(), "Packs" => Tabs(PacksPage()), "Iconos" => Tabs(IconsPage()), "PNG a ICO" => Tabs(ConvertPage()), "Cursores" => CursorsPage(), "Fondos de pantalla" => WallsPage(),
-                    "Botones de inicio" => OrbsPage(), "Widgets" => WidgetsPage(), "Barra de tareas" => BarPage(), "Colores" => ColorsPage(), "Herramientas" => ToolsPage(), "Copias y restauración" => BackupPage(), _ => LookPage()
+                    "Botones de inicio" => OrbsPage(), "WinRAR" => WinRarPage(), "Widgets" => WidgetsPage(), "Barra de tareas" => BarPage(), "Colores" => ColorsPage(), "Herramientas" => ToolsPage(), "Copias y restauración" => BackupPage(), _ => LookPage()
                 };
             }
             catch (Exception ex) when (Expected(ex) || ex is System.Runtime.InteropServices.COMException) { body = With(new StackPanel(), Head(page), Gap(Muted(L.F("Esta sección no se ha podido abrir: {0}", ex.Message), 14), 0, 10, 0, 0)); }
